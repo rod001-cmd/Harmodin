@@ -10,7 +10,7 @@ from cgm.chords import QUALITIES
 models = load_all_models(os.path.join(sys.argv[1], "cgm", "matrices"))
 names = sorted(models)
 quals = list(QUALITIES)
-out = ["/* Genere par tools_cp/gen_matrices.py a partir de cgm/matrices (corpus Chordonomicon, CC BY-NC 4.0).",
+out = ["/* Genere par tools_cp/gen_matrices.py a partir de cgm/matrices (corpus Chordonomicon, MIT / Apache-2.0, arXiv:2410.22046).",
        " * Ne pas modifier a la main. GPT_PROBS[style][qualite precedente][intervalle * 15 + qualite suivante]",
        " * = probabilite x 2^24. Styles : %s. Qualites : %s. */" % (", ".join(names), ", ".join(quals)),
        '#include <stdint.h>', '',

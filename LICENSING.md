@@ -56,8 +56,8 @@ What it takes from others:
 | DX7 engine `src/dx7core*`, `dx7env*`, `dx7lfo*`, `dx7note*`, `dx7pitchenv*` | MSFA (Google Inc., 2012-2013), Dexed (Pascal Gauthier, 2016-2025), ported to C / fixed point by M-VAVE ([fm1_open](https://github.com/m-vave/fm1_open) V14), adapted to foma (no C library) | Apache-2.0 (`LICENSES/Apache-2.0.txt`) |
 | `src/dx7synth*`, `dx7math*`, `dx7adsr*`, `dx7fixed.c`, `dx7types.h`, `synth_dx7.h`, `dx7block.h` | M-VAVE, fm1_open | GPL-3.0-only with M-VAVE's linking exception |
 | `src/dx7engine.h`, `src/dx7fixed.h` | M-VAVE, fm1_open | MIT |
-| Sounds in `src/cp_dx7bank.c` (made by `tools_cp/gen_dx7bank.py` from `tools_cp/syx/`) | the FM-1 factory bank and 8-bit pack, M-VAVE | M-VAVE's |
-| ChordGPT matrices `src/cp_matrices.c` | statistics computed from the Chordonomicon corpus (no song data is included) | CC BY-NC 4.0 for the corpus |
+| Sounds in `src/cp_dx7bank.c` (made by `tools_cp/gen_dx7bank.py` from `tools_cp/syx/`) | the FM-1 factory bank, M-VAVE | M-VAVE's |
+| ChordGPT matrices `src/cp_matrices.c` | statistics computed from the [Chordonomicon](https://huggingface.co/datasets/ailsntua/Chordonomicon) corpus (no song data is included); Kantarelis, Thomas, Lyberatos, Dervakos, Stamou, *CHORDONOMICON: A Dataset of 666,000 Songs and their Chord Progressions*, [arXiv:2410.22046](https://arxiv.org/abs/2410.22046) | corpus: MIT (Hugging Face dataset card) / Apache-2.0 ([GitHub repository](https://github.com/spyroskantarelis/chordonomicon)); confirmation requested from the authors |
 
 ## Third-party material
 

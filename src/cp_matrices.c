@@ -1,4 +1,4 @@
-/* Genere par tools_cp/gen_matrices.py a partir de cgm/matrices (corpus Chordonomicon, CC BY-NC 4.0).
+/* Genere par tools_cp/gen_matrices.py a partir de cgm/matrices (corpus Chordonomicon, MIT / Apache-2.0, arXiv:2410.22046).
  * Ne pas modifier a la main. GPT_PROBS[style][qualite precedente][intervalle * 15 + qualite suivante]
  * = probabilite x 2^24. Styles : blues, bossa, jazz, pop, soul. Qualites : maj, min, 7, maj7, min7, 6, min6, 9, sus4, sus2, 7sus4, m7b5, dim, dim7, aug. */
 #include <stdint.h>
