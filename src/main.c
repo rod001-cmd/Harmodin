@@ -68,6 +68,8 @@
 #include "cp_synth.h"
 #include "cp_store.h"
 #include "cp_dx7bank.h"
+#define HM_VERSION "0.38"
+#include "hm/hm_tr.h"  /* v0.38 : l'anglais (la langue est un reglage) */
 #include "hm/hm_gfx.h" /* Harmodin : la couche graphique de ChoralRoot */
 #include "hm/hm_perf.h" /* v0.25 : les effets PUNCH IN (perform.c de Felucca) */
 static volatile uint8_t pn_held;  /* PUNCH IN, coupures tenues : bit 0 accords, 1 arpege, 2 basse */
@@ -187,6 +189,7 @@ enum { MP_MAGIC, MP_CLOCK, MP_SEND, MP_OUT_CHORD, MP_OUT_ARP, MP_OUT_BASS, MP_OU
        MP_KBD, MP_LOCK, /* v0.23 : le clavier (KB_*) et son Lock ; 0 dans les anciens reglages = normal, sans Lock */
        MP_BTOFF,        /* v0.27 : 1 = Bluetooth coupe (0, la valeur des anciens reglages : allume) */
        MP_USBA,         /* v0.37 : l'audio USB, code (0 = sortie, la valeur des anciens reglages ; USBA_*) */
+       MP_LANG,         /* v0.38 : la langue : 0 anglais (la valeur des anciens reglages), 1 francais */
        MP_N };
 #define MIDI_IN_ALL 17
 static uint8_t mp[MP_N] = {'M', 0, 0, 0, 0, 0, 0, MIDI_IN_ALL, 1};
@@ -1083,11 +1086,14 @@ static void v_kbd(char *o, int n) { cp_strcpy(o, KB_LABELS[mp[MP_KBD] % 3], n); 
 static void c_kbd(int d) { mp[MP_KBD] = (uint8_t)clampi(mp[MP_KBD] + sgn(d), 0, 2), prefs_dirty = 1, kb_reset_state(); }
 static void v_klock(char *o, int n) { cp_strcpy(o, mp[MP_LOCK] ? "oui" : "non", n); }
 static void c_klock(int d) { mp[MP_LOCK] = (uint8_t)(d > 0), prefs_dirty = 1, kb_reset_state(); }
+/* v0.38 : la langue de l'interface (hm_tr.h) */
+static void v_lang(char *o, int n) { (cp_strcpy)(o, hm_lang ? "Francais" : "English", n); }
+static void c_lang(int d) { (void)d, hm_lang ^= 1, mp[MP_LANG] = hm_lang, prefs_dirty = 1, dirty = 1; }
 static const param_t P_HOME[] = {
     {"Tempo", v_tempo, c_tempo, 0},        {"Mesure", v_bpb, c_bpb, 0},          {"Longueur", v_bars, c_bars, 0},
     {"Metronome", v_metro, c_metro, 0},    {"Gamme", v_key, c_key, 0},           {"Voix accords", v_vo0, c_vo0, 0},
     {"Voix arpege", v_vo1, c_vo1, 0},      {"Clavier", v_kbd, c_kbd, 0},          {"Lock", v_klock, c_klock, 0},
-    {0, 0, 0, 0}};
+    {"Language / Langue", v_lang, c_lang, 0}, {0, 0, 0, 0}};
 
 
 /* ---- SON (bouton ENV) : un element choisi avec SELECT ; OCT-/OCT+ = son octave */
@@ -1740,7 +1746,7 @@ static const param_t P_X_ECHO[] = {{"Temps", v_etime, c_etime, 0},       {"Retou
                                    {"Accords", v_se0, c_se0, 0},         {"Arpege", v_se1, c_se1, 0},
                                    {"Basse", v_se2, c_se2, 0},           {"Prise", v_epre, c_epre, 0},
                                    {0, 0, 0, 0}};
-static const param_t P_X_REV[] = {{"Retour", v_rmix, c_rmix, 0},        {"Taille", v_rsize, c_rsize, 0},
+static const param_t P_X_REV[] = {{"Niveau retour", v_rmix, c_rmix, 0},        {"Taille", v_rsize, c_rsize, 0},
                                   {"Tonalite", v_rtone, c_rtone, 0},    {"Departs (KNOB4)", v_send_k, c_esend, 0},
                                   {"Accords", v_sr0, c_sr0, 0},         {"Arpege", v_sr1, c_sr1, 0},
                                   {"Basse", v_sr2, c_sr2, 0},           {"Prise", v_rpre, c_rpre, 0},
@@ -2622,11 +2628,11 @@ static void hm_load(void) { /* REGLAGES : la charge du son et le temps de dessin
   load_max = 0;
   hm_rect(0, 28, SCREEN_W, 88, C_FOND);
   hm_bar(36, "Charge son", (int)(a > 100 ? 100 : a), 0, a > 85 ? C_DOMIN : a > 65 ? C_AMBRE : C_VERT);
-  hm_bar(55, "Pointe", (int)(m > 100 ? 100 : m), 0, m > 85 ? C_DOMIN : m > 65 ? C_AMBRE : C_VERT);
+  hm_bar(55, "Charge max", (int)(m > 100 ? 100 : m), 0, m > 85 ? C_DOMIN : m > 65 ? C_AMBRE : C_VERT);
   cp_strcpy(b, "dessin ", sizeof b), cp_itoa((int)(draw_us / 1000), d), cp_strcat(b, d, sizeof b);
   cp_strcat(b, " ms  (pire ", sizeof b), cp_itoa((int)(draw_us_max / 1000), d), cp_strcat(b, d, sizeof b), cp_strcat(b, " ms)", sizeof b);
   hm_small(12, 76, b, C_GRIS, C_FOND, HM_L);
-  hm_small(12, 94, "Harmodin FM1 - v0.34", C_FILET, C_FOND, HM_L);
+  hm_small(12, 94, "Harmodin FM1 - v" HM_VERSION, C_FILET, C_FOND, HM_L);
   hm_touch(28, 116);
 }
 static void hm_mems(void) { /* SAUVEGARDE : les 8 memoires en 2 lignes */
@@ -2775,7 +2781,7 @@ static void punch_sync(void) { /* le morceau -> le moteur */
   for (unsigned s = 0; s < PS_N; s++) perf_type[s] = x->pk_type[s], perf_val[s] = x->pk_val[s];
 }
 static void hm_punch_cell(int x, int y, int w, int h, const char *name, const char *val, int on, int ok, int cur, uint16_t col) {
-  if (cur) hm_round(x - 2, y - 2, w + 4, h + 4, 7, C_AMBRE, C_FOND);
+  hm_round(x - 2, y - 2, w + 4, h + 4, 7, cur ? C_AMBRE : C_FOND, C_FOND); /* v0.38 : (plus d'effacement global : moins de scintillement) */
   hm_round(x, y, w, h, 6, on ? col : C_SURF, cur ? C_AMBRE : C_FOND);
   int px = 11;
   while (px > 8 && hm_width(name, px) > w - 4) px--;
@@ -2786,8 +2792,7 @@ static void hm_punch_map(void) { /* 12 effets de la page, puis les 3 coupures ; 
   uint32_t act = perf_act | perf_held, av = perf_avail();
   uint8_t ph = pn_held;
   const song_t *x = cur_song();
-  char b[40], v[12];
-  hm_rect(0, 28, SCREEN_W, 120, C_FOND);
+  char b[48], v[12];
   for (int i = 0; i < 12; i++) {
     int s = pk_page * 12 + i, t = x->pk_type[s];
     pk_value(s, v, sizeof v);
@@ -2802,6 +2807,7 @@ static void hm_punch_map(void) { /* 12 effets de la page, puis les 3 coupures ; 
     if (t == PT_TUP && PV_TAPE_MS[clampi(x->pk_val[s], 0, PV_TUP_N - 1)] > TUP_BUF_MS) cp_strcat(b, " synthes", sizeof b);
     if (pk_latch >> s & 1) cp_strcat(b, " *", sizeof b);
     if (!(av >> s & 1) && t != PT_NONE) cp_strcat(b, " (trop long)", sizeof b);
+    hm_rect(0, 132, SCREEN_W, 18, C_FOND);
     hm_text(10, 146, b, 12, pk_col(t), HM_L);
     hm_small(232, 135, pk_page ? "page 2/2" : "page 1/2", C_GRIS, C_FOND, HM_R);
   }
@@ -2958,7 +2964,7 @@ static void draw_all(void) {
       text(6, 168, "SEL+OCT-/+ couper/coller", C_GRIS, FONT_SMALL);
       text(6, 186, "SEL+SAVE: tout remettre a 0", C_GRIS, FONT_SMALL);
       draw_load();
-      draw_footer("Harmodin FM1 - v0.34");
+      draw_footer("Harmodin FM1 - v" HM_VERSION);
   }
 }
 
@@ -3541,6 +3547,7 @@ void setup(void) {
       for (int i = 0; i < MP_N; i++) mp[i] = p[i];
     if (store_last() >= 0) load_mem(store_last()), mem_sel = store_last();
   }
+  hm_lang = mp[MP_LANG] ? 1 : 0;
   apply_midi();
 #if FOMA_USB_AUDIO
   usb_audio_mode(usba_mode(), millis()); /* v0.37 : le commutateur garde */
@@ -3558,7 +3565,7 @@ void setup(void) {
  *   0x43 GARDER                   -> [etat]  (ecrit la flash : 0 ok, 2 lecture en cours, 3 erreur)
  * L'import change l'image en RAM ; rien n'est en flash avant GARDER (lecture arretee : ~150 ms de son coupe). */
 #define HM_V_MAJOR 0
-#define HM_V_MINOR 37
+#define HM_V_MINOR 38
 static void put16b(uint8_t *p, int v) { p[0] = (uint8_t)v, p[1] = (uint8_t)(v >> 8); }
 void app_frame(uint32_t cmd, const uint8_t *b, uint32_t n) {
   static uint8_t ubuf[155];

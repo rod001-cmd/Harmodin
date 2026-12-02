@@ -1,5 +1,6 @@
 /* cp_store : les morceaux gardes a l'extinction (voir cp_store.h). */
 #include "cp_store.h"
+#include "cp_dx7bank.h"
 #include "fm1.h"
 
 #ifndef POOL
@@ -147,6 +148,11 @@ static int decode(const uint8_t *in, int len, song_t *s, gpt_t *g, int *key_inde
         if (n <= at) s->sound.engine[0] = s->sound.engine[1] = s->sound.engine[2] = ENG_OWN;
         for (int k = 0; k < 3; k++)
           if (s->sound.engine[k] > ENG_DX7) s->sound.engine[k] = ENG_OWN;
+        { /* v0.38 : un son du pack 8-bit retire -> le son de depart de l'instrument */
+          static const uint8_t DEF[3] = {0, 2, 35};
+          for (int k = 0; k < 3; k++)
+            if (s->sound.patch[k] >= DX7_FACT_N && s->sound.patch[k] < DX7_BANK_N) s->sound.patch[k] = DEF[k];
+        }
         /* sauvegarde d'avant la table de mixage : l'echo suivait "Sur" (echo_on) et il n'y avait pas de reverbe */
         int at2 = (int)((uint8_t *)s->sound.f_type - (uint8_t *)&s->sound);
         int at3 = (int)((uint8_t *)&s->sound.dx_wheel - (uint8_t *)&s->sound);

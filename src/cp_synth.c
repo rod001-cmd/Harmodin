@@ -127,13 +127,14 @@ static const sound_t *cur_snd;
 static int dx_ok;
 
 int synth_dx7_ok(void) { return dx_ok; }
-/* ---- la banque : 0 .. DX7_BANK_N-1 = sons d'usine et 8-bit ; puis U1-U16 = sons retouches (flash) */
+/* ---- la banque : 0 .. DX7_FACT_N-1 = sons d'usine (128-143 : places du pack 8-bit retire) ; puis U1-U16 = sons retouches (flash) */
 static volatile uint8_t bank_gen;
 void synth_bank_changed(void) { bank_gen++; }
 int synth_patch_count(void) { return DX7_BANK_N + STORE_USER; }
-int synth_patch_valid(int i) { return i >= 0 && (i < DX7_BANK_N || (i < DX7_BANK_N + STORE_USER && store_user(i - DX7_BANK_N))); }
+int synth_patch_valid(int i) { return i >= 0 && (i < DX7_FACT_N || (i >= DX7_BANK_N && i < DX7_BANK_N + STORE_USER && store_user(i - DX7_BANK_N))); }
 static const uint8_t *patch_src(int i) {
-  if (i >= 0 && i < DX7_BANK_N) return DX7_BANK[i];
+  if (i >= 0 && i < DX7_FACT_N) return DX7_BANK[i];
+  if (i < DX7_BANK_N) return DX7_BANK[0]; /* (v0.38 : l'ancien pack 8-bit) */
   const uint8_t *u = store_user(i - DX7_BANK_N);
   return u ? u : DX7_BANK[0];
 }

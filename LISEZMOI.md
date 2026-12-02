@@ -2,7 +2,7 @@
 
 **Séquenceur d'accords et synthé pour le M-VAVE FM-1** · *[English version: README.md](README.md)*
 
-> **Bêta publique (v0.37).** Ça marche et ça a beaucoup tourné, mais il peut rester des défauts. Avant d'essayer,
+> **Bêta publique (v0.38).** Ça marche et ça a beaucoup tourné, mais il peut rester des défauts. Avant d'essayer,
 > sauvegardez vos sons du FM-1 et lisez comment revenir au firmware officiel (moins d'une minute, voir le guide).
 
 L'Harmodin fait du FM-1 une machine à harmonies : on écrit une grille d'accords, **ChordGPT** propose les accords
@@ -16,7 +16,7 @@ la jouent sur trois voix DX7, avec des effets et des **PUNCH IN** joués au clav
 - **CHORDGPT** : des propositions d'accords apprises sur un corpus de vrais morceaux (9 styles, « Caractère » de
   normal à bizarre, densité, variation, transformer). Il propose un accord ou remplit les vides.
 - **SEQ / ARP** : rythme euclidien des accords, arpège et basse qui suivent l'harmonie.
-- **Son** : trois instruments DX7 (accords, arpège, basse) tirés de la banque d'usine du FM-1 et d'un pack 8-bit,
+- **Son** : trois instruments DX7 (accords, arpège, basse) tirés de la banque d'usine du FM-1 (128 sons),
   avec enveloppe, filtre, LFO, enveloppe de modulation, écho, réverbe, chorus, saturation et table de mixage.
 - **PUNCH IN** (SEL + FX) : 24 touches, chacune un effet réglable (repeat, reverse, roll, flex, grains, tape stop /
   start, pitch, glissandos, gate, pump, filtres, phaser, flanger, ring, wow, vinyle), plus les coupures par instrument.
@@ -30,7 +30,7 @@ la jouent sur trois voix DX7, avec des effets et des **PUNCH IN** joués au clav
 
 Tout est dans le guide : **[Guide en français](docs/guide-fr.md)** · [English guide](docs/guide-en.md)
 
-En bref : téléchargez `harmodin-0.37.fwsc` dans les [Releases](../../releases), ouvrez la page de l'Harmodin dans
+En bref : téléchargez `harmodin-0.38.fwsc` dans les [Releases](../../releases), ouvrez la page de l'Harmodin dans
 Chrome ou Edge, branchez le FM-1 en USB, *Install*.
 
 ## Le compiler soi-même

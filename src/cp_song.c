@@ -192,7 +192,7 @@ void song_init(song_t *s) {
   s->tempo = 100, s->beats_per_bar = 4, s->bars = 4, s->nslots = 0;
   eu_default(&s->euclid);
   arp_default(&s->arp);
-  s->chord_volume = 100, s->bass_volume = 90, s->volume = 80;
+  s->chord_volume = 100, s->bass_volume = 90, s->volume = 90; /* v0.38 : 80 -> 90 */
   s->oct_chord = s->oct_arp = s->oct_bass = 0;
   s->sound.cutoff = 75, s->sound.reso = 15, s->sound.mod = 0, s->sound.send = 20;
   s->sound.fm_ratio = 1, s->sound.fm_index = 35, s->sound.fm_decay = 50;

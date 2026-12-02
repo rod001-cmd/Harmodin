@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Harmodin — sauvegardes</title>
+<title>Harmodin — backups</title>
 <style>
   :root { --fond:#0b1020; --surf:#161d33; --filet:#26304d; --texte:#e9ecf5; --gris:#8a93ad; --ambre:#f5a623; --vert:#4cc77a; --rouge:#e5534b; }
   * { box-sizing: border-box; }
@@ -31,33 +31,33 @@
 </head>
 <body>
 <main>
-  <h1><span>Harmodin</span> — sauvegardes</h1>
-  <p class="sous">Enregistrer les 8 mémoires et les sons retouchés (U1-U16) du FM-1 dans un fichier, et les remettre.</p>
+  <h1><span>Harmodin</span> — <span data-t="titre">sauvegardes</span> <a href="#" id="langue" style="font-size:13px;color:var(--gris);margin-left:10px">English</a></h1>
+  <p class="sous" data-t="sous"></p>
 
   <section>
-    <h2>1. Connexion</h2>
+    <h2 data-t="h1"></h2>
     <div class="ligne">
-      <button class="prim" id="connecter">Connecter le FM-1</button>
+      <button class="prim" id="connecter" data-t="connecter"></button>
       <select id="ports" hidden></select>
     </div>
-    <div id="etat">Branche le FM-1 en USB, puis « Connecter ». Navigateur : Chrome ou Edge.</div>
-    <p class="note">Sous Windows, un seul programme à la fois peut ouvrir le FM-1 en MIDI : ferme Big Screen et ton logiciel de musique pendant les transferts.</p>
+    <div id="etat" data-t="etat0"></div>
+    <p class="note" data-t="note1"></p>
   </section>
 
   <section>
-    <h2>2. Tout le FM-1</h2>
+    <h2 data-t="h2"></h2>
     <div class="ligne">
-      <button id="toutLire" disabled>Enregistrer tout dans un fichier</button>
-      <button id="toutRemettre" disabled>Remettre un fichier complet…</button>
+      <button id="toutLire" disabled data-t="toutLire"></button>
+      <button id="toutRemettre" disabled data-t="toutRemettre"></button>
     </div>
-    <p class="note">Remettre un fichier complet remplace les 8 mémoires et les 16 sons retouchés. Arrête la lecture sur le FM-1 avant (l'écriture coupe le son un instant).</p>
+    <p class="note" data-t="note2"></p>
   </section>
 
   <section>
-    <h2>3. Mémoire par mémoire</h2>
+    <h2 data-t="h3"></h2>
     <table>
-      <thead><tr><th>Mémoire</th><th>Accords</th><th>Tempo</th><th>Taille</th><th></th></tr></thead>
-      <tbody id="memoires"><tr><td colspan="5" class="vide">Pas encore connecté.</td></tr></tbody>
+      <thead><tr><th data-t="cMem"></th><th data-t="cAcc"></th><th>Tempo</th><th data-t="cTaille"></th><th></th></tr></thead>
+      <tbody id="memoires"><tr><td colspan="5" class="vide" data-t="pasco"></td></tr></tbody>
     </table>
   </section>
   <input type="file" id="fichier" accept=".json,.harmodin" hidden>
@@ -65,6 +65,63 @@
 <script>
 "use strict";
 let midi = null, out = null, inp = null, info = null, attente = null;
+/* ---- les deux langues (la langue du navigateur ; le lien en haut bascule) */
+const L = {
+  fr: { titre: "sauvegardes", autre: "English", sous: "Enregistrer les 8 mémoires et les sons retouchés (U1-U16) du FM-1 dans un fichier, et les remettre.",
+    h1: "1. Connexion", connecter: "Connecter le FM-1", etat0: "Branche le FM-1 en USB, puis « Connecter ». Navigateur : Chrome ou Edge.",
+    note1: "Sous Windows, un seul programme à la fois peut ouvrir le FM-1 en MIDI : ferme Big Screen et ton logiciel de musique pendant les transferts.",
+    h2: "2. Tout le FM-1", toutLire: "Enregistrer tout dans un fichier", toutRemettre: "Remettre un fichier complet…",
+    note2: "Remettre un fichier complet remplace les 8 mémoires et les 16 sons retouchés. Arrête la lecture sur le FM-1 avant (l'écriture coupe le son un instant).",
+    h3: "3. Mémoire par mémoire", cMem: "Mémoire", cAcc: "Accords", cTaille: "Taille", pasco: "Pas encore connecté.",
+    mem: "Mémoire", vide: "vide", exp: "Exporter", imp: "Importer…", o: " o",
+    noMidi: "Ce navigateur n'a pas le MIDI : ouvre cette page dans Chrome ou Edge.",
+    refus: "Le navigateur refuse l'accès MIDI (il faut Chrome ou Edge, et accepter la demande).",
+    aucun: "Aucun appareil MIDI trouvé : le FM-1 est-il branché et allumé ?", pasEntree: "Pas d'entrée MIDI pour cet appareil.",
+    connexion: "Connexion…", connecte: "Connecté : Harmodin ", pasRep: "Pas de réponse : ce FM-1 a-t-il l'Harmodin 0.37 ou plus récent ?",
+    neRepond: "le FM-1 ne répond pas", place: "plus de place dans le FM-1", refuse: "le FM-1 a refusé les données",
+    arret: "arrête la lecture sur le FM-1, puis recommence", ecr: "erreur d'écriture dans le FM-1",
+    lecMem: "Lecture de la mémoire ", lecSon: "Lecture du son U", ecrMem: "Écriture de la mémoire ", ecrSon: "Écriture du son U",
+    fichierOk: "Fichier enregistré (dans Téléchargements).", pasComplet: "ce fichier n'est pas une sauvegarde complète de l'Harmodin",
+    confTout: "Remplacer les 8 mémoires et les 16 sons retouchés du FM-1 par ce fichier ?", garde: "Enregistrement dans le FM-1…",
+    remis: "Sauvegarde remise dans le FM-1.", exporte: "Mémoire exportée.", laquelle: "Ce fichier contient toutes les mémoires : laquelle prendre (1-8) ?",
+    pasHarmo: "ce fichier n'est pas une sauvegarde de l'Harmodin", pasVide: " n'est pas vide : la remplacer ?", importee: " importée.",
+    dans: "Écriture dans la mémoire ", nomFichier: "memoire" },
+  en: { titre: "backups", autre: "Français", sous: "Save the FM-1's 8 memories and edited sounds (U1-U16) to a file, and put them back.",
+    h1: "1. Connect", connecter: "Connect the FM-1", etat0: "Plug the FM-1 in over USB, then click “Connect”. Browser: Chrome or Edge.",
+    note1: "On Windows, only one program at a time can open the FM-1 as a MIDI device: close Big Screen and your music software during transfers.",
+    h2: "2. The whole FM-1", toutLire: "Save everything to a file", toutRemettre: "Restore a full backup…",
+    note2: "Restoring a full backup replaces the 8 memories and the 16 edited sounds. Stop playback on the FM-1 first (writing interrupts the sound for a moment).",
+    h3: "3. One memory at a time", cMem: "Memory", cAcc: "Chords", cTaille: "Size", pasco: "Not connected yet.",
+    mem: "Memory", vide: "empty", exp: "Export", imp: "Import…", o: " B",
+    noMidi: "This browser has no Web MIDI: open this page in Chrome or Edge.",
+    refus: "The browser refused MIDI access (use Chrome or Edge, and accept the request).",
+    aucun: "No MIDI device found: is the FM-1 plugged in and switched on?", pasEntree: "No MIDI input for this device.",
+    connexion: "Connecting…", connecte: "Connected: Harmodin ", pasRep: "No answer: does this FM-1 run Harmodin 0.37 or later?",
+    neRepond: "the FM-1 does not answer", place: "no room left in the FM-1", refuse: "the FM-1 refused the data",
+    arret: "stop playback on the FM-1, then try again", ecr: "write error in the FM-1",
+    lecMem: "Reading memory ", lecSon: "Reading sound U", ecrMem: "Writing memory ", ecrSon: "Writing sound U",
+    fichierOk: "File saved (in Downloads).", pasComplet: "this file is not a full Harmodin backup",
+    confTout: "Replace the FM-1's 8 memories and 16 edited sounds with this file?", garde: "Saving in the FM-1…",
+    remis: "Backup restored to the FM-1.", exporte: "Memory exported.", laquelle: "This file holds every memory: which one (1-8)?",
+    pasHarmo: "this file is not a Harmodin backup", pasVide: " is not empty: replace it?", importee: " imported.",
+    dans: "Writing to memory ", nomFichier: "memory" },
+};
+let lg = "en";
+try { lg = (localStorage.getItem("hm-lang") || navigator.language || "en").startsWith("fr") ? "fr" : "en"; }
+catch (x) { lg = (navigator.language || "en").startsWith("fr") ? "fr" : "en"; }
+const t = (k) => L[lg][k];
+function langue() {
+  document.documentElement.lang = lg;
+  document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = t(e.dataset.t)));
+  document.getElementById("langue").textContent = t("autre");
+  if (info) tableau();
+}
+document.getElementById("langue").onclick = (e) => {
+  e.preventDefault(); lg = lg === "fr" ? "en" : "fr";
+  try { localStorage.setItem("hm-lang", lg); } catch (x) {}
+  langue();
+};
+
 const $ = (id) => document.getElementById(id);
 const etat = (t, c = "") => { const e = $("etat"); e.textContent = t; e.className = c; };
 
@@ -97,7 +154,7 @@ function demander(cmd, corps, ms = 2500) {
   return new Promise((ok, ko) => {
     let essais = 0;
     const go = () => {
-      attente = { cmd, ok, t: setTimeout(() => { if (++essais < 3) go(); else { attente = null; ko(new Error("le FM-1 ne répond pas")); } }, ms) };
+      attente = { cmd, ok, t: setTimeout(() => { if (++essais < 3) go(); else { attente = null; ko(new Error(t("neRepond"))); } }, ms) };
       envoyer(cmd, corps);
     };
     go();
@@ -108,7 +165,7 @@ function demander(cmd, corps, ms = 2500) {
 async function connecter() {
   try {
     midi = midi || await navigator.requestMIDIAccess({ sysex: true });
-  } catch (e) { etat("Le navigateur refuse l'accès MIDI (il faut Chrome ou Edge, et accepter la demande).", "err"); return; }
+  } catch (e) { etat(t("refus"), "err"); return; }
   const outs = [...midi.outputs.values()], ins = [...midi.inputs.values()];
   const bon = (p) => /felucca|fm-1|harmodin/i.test(p.name);
   let o = outs.find(bon) || null;
@@ -116,7 +173,7 @@ async function connecter() {
   sel.innerHTML = outs.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
   sel.hidden = outs.length < 2;
   if (!o && outs.length) o = outs[0];
-  if (!o) { etat("Aucun appareil MIDI trouvé : le FM-1 est-il branché et allumé ?", "err"); return; }
+  if (!o) { etat(t("aucun"), "err"); return; }
   sel.value = o.id;
   await choisir(o.id);
 }
@@ -124,11 +181,11 @@ async function choisir(id) {
   out = midi.outputs.get(id);
   const nom = out.name.replace(/ *(out|output)$/i, "");
   inp = [...midi.inputs.values()].find((p) => p.name.replace(/ *(in|input)$/i, "") === nom) || [...midi.inputs.values()].find((p) => /felucca|fm-1|harmodin/i.test(p.name));
-  if (!inp) { etat("Pas d'entrée MIDI pour cet appareil.", "err"); return; }
+  if (!inp) { etat(t("pasEntree"), "err"); return; }
   inp.onmidimessage = recu;
-  etat("Connexion…");
-  try { await lireInfo(); etat(`Connecté : Harmodin ${info.version}.`, "ok"); }
-  catch (e) { etat("Pas de réponse : ce FM-1 a-t-il l'Harmodin 0.37 ou plus récent ?", "err"); info = null; }
+  etat(t("connexion"));
+  try { await lireInfo(); etat(t("connecte") + info.version + ".", "ok"); }
+  catch (e) { etat(t("pasRep"), "err"); info = null; }
   $("toutLire").disabled = $("toutRemettre").disabled = !info;
 }
 async function lireInfo() {
@@ -143,12 +200,12 @@ async function lireInfo() {
 }
 function tableau() {
   $("memoires").innerHTML = info.mem.map((m, k) => `<tr>
-      <td>Mémoire ${k + 1}</td>
-      <td>${m.taille ? m.cases : '<span class="vide">vide</span>'}</td>
+      <td>${t("mem")} ${k + 1}</td>
+      <td>${m.taille ? m.cases : `<span class="vide">${t("vide")}</span>`}</td>
       <td>${m.taille ? m.tempo + " BPM" : ""}</td>
-      <td>${m.taille ? m.taille + " o" : ""}</td>
-      <td class="act"><button data-exp="${k}" ${m.taille ? "" : "disabled"}>Exporter</button>
-        <button data-imp="${k}">Importer…</button></td></tr>`).join("");
+      <td>${m.taille ? m.taille + t("o") : ""}</td>
+      <td class="act"><button data-exp="${k}" ${m.taille ? "" : "disabled"}>${t("exp")}</button>
+        <button data-imp="${k}">${t("imp")}</button></td></tr>`).join("");
 }
 
 /* ---- lire / ecrire */
@@ -169,15 +226,15 @@ async function ecrire(sorte, n, data) {
   do {
     const c = data ? Array.from(data.slice(off, off + 256)) : [];
     const r = await demander(0x42, [sorte, n, off & 255, off >> 8, total & 255, total >> 8, ...c]);
-    if (r[4] === 1) throw new Error("plus de place dans le FM-1");
-    if (r[4] !== 0) throw new Error("le FM-1 a refusé les données");
+    if (r[4] === 1) throw new Error(t("place"));
+    if (r[4] !== 0) throw new Error(t("refuse"));
     off += c.length;
   } while (off < total);
 }
 async function garder() {
   const r = await demander(0x43, [], 4000);
-  if (r[0] === 2) throw new Error("arrête la lecture sur le FM-1, puis recommence");
-  if (r[0] !== 0) throw new Error("erreur d'écriture dans le FM-1");
+  if (r[0] === 2) throw new Error(t("arret"));
+  if (r[0] !== 0) throw new Error(t("ecr"));
 }
 
 const b64 = (u) => (u ? btoa(String.fromCharCode(...u)) : null);
@@ -205,28 +262,28 @@ $("connecter").onclick = () => connecter();
 $("ports").onchange = (e) => choisir(e.target.value);
 $("toutLire").onclick = () => occupe(async () => {
   const f = { format: "harmodin-sauvegarde", version: info.version, date: jour(), memoires: [], sons: [] };
-  for (let k = 0; k < 8; k++) { etat(`Lecture de la mémoire ${k + 1}…`); f.memoires.push(b64(await lire(0, k))); }
-  for (let k = 0; k < 16; k++) { etat(`Lecture du son U${k + 1}…`); f.sons.push(b64(await lire(1, k))); }
+  for (let k = 0; k < 8; k++) { etat(t("lecMem") + (k + 1) + "…"); f.memoires.push(b64(await lire(0, k))); }
+  for (let k = 0; k < 16; k++) { etat(t("lecSon") + (k + 1) + "…"); f.sons.push(b64(await lire(1, k))); }
   telecharger(`harmodin-${jour()}.json`, f);
-  etat("Fichier enregistré (dans Téléchargements).", "ok");
+  etat(t("fichierOk"), "ok");
 });
 $("toutRemettre").onclick = () => occupe(async () => {
   const f = await choisirFichier();
   if (!f) return;
-  if (f.format !== "harmodin-sauvegarde") throw new Error("ce fichier n'est pas une sauvegarde complète de l'Harmodin");
-  if (!confirm("Remplacer les 8 mémoires et les 16 sons retouchés du FM-1 par ce fichier ?")) return;
-  for (let k = 0; k < 8; k++) { etat(`Écriture de la mémoire ${k + 1}…`); await ecrire(0, k, deb64(f.memoires[k])); }
-  for (let k = 0; k < 16; k++) { etat(`Écriture du son U${k + 1}…`); await ecrire(1, k, deb64(f.sons[k])); }
-  etat("Enregistrement dans le FM-1…"); await garder(); await lireInfo();
-  etat("Sauvegarde remise dans le FM-1.", "ok");
+  if (f.format !== "harmodin-sauvegarde") throw new Error(t("pasComplet"));
+  if (!confirm(t("confTout"))) return;
+  for (let k = 0; k < 8; k++) { etat(t("ecrMem") + (k + 1) + "…"); await ecrire(0, k, deb64(f.memoires[k])); }
+  for (let k = 0; k < 16; k++) { etat(t("ecrSon") + (k + 1) + "…"); await ecrire(1, k, deb64(f.sons[k])); }
+  etat(t("garde")); await garder(); await lireInfo();
+  etat(t("remis"), "ok");
 });
 $("memoires").onclick = (e) => {
   const x = e.target.dataset.exp, y = e.target.dataset.imp;
   if (x !== undefined) occupe(async () => {
-    etat(`Lecture de la mémoire ${+x + 1}…`);
+    etat(t("lecMem") + (+x + 1) + "…");
     const d = await lire(0, +x);
-    telecharger(`harmodin-memoire${+x + 1}-${jour()}.json`, { format: "harmodin-memoire", version: info.version, data: b64(d) });
-    etat("Mémoire exportée.", "ok");
+    telecharger(`harmodin-${t("nomFichier")}${+x + 1}-${jour()}.json`, { format: "harmodin-memoire", version: info.version, data: b64(d) });
+    etat(t("exporte"), "ok");
   });
   if (y !== undefined) occupe(async () => {
     const f = await choisirFichier();
@@ -234,17 +291,18 @@ $("memoires").onclick = (e) => {
     let d = null;
     if (f.format === "harmodin-memoire") d = deb64(f.data);
     else if (f.format === "harmodin-sauvegarde") {
-      const n = parseInt(prompt("Ce fichier contient toutes les mémoires : laquelle prendre (1-8) ?", "1"), 10);
+      const n = parseInt(prompt(t("laquelle"), "1"), 10);
       if (!(n >= 1 && n <= 8)) return;
       d = deb64(f.memoires[n - 1]);
-    } else throw new Error("ce fichier n'est pas une sauvegarde de l'Harmodin");
-    if (info.mem[+y].taille && !confirm(`La mémoire ${+y + 1} n'est pas vide : la remplacer ?`)) return;
-    etat(`Écriture dans la mémoire ${+y + 1}…`);
+    } else throw new Error(t("pasHarmo"));
+    if (info.mem[+y].taille && !confirm(t("mem") + " " + (+y + 1) + t("pasVide"))) return;
+    etat(t("dans") + (+y + 1) + "…");
     await ecrire(0, +y, d); await garder(); await lireInfo();
-    etat(`Mémoire ${+y + 1} importée.`, "ok");
+    etat(t("mem") + " " + (+y + 1) + t("importee"), "ok");
   });
 };
-if (!navigator.requestMIDIAccess) etat("Ce navigateur n'a pas le MIDI : ouvre cette page dans Chrome ou Edge.", "err");
+langue();
+if (!navigator.requestMIDIAccess) etat(t("noMidi"), "err");
 </script>
 </body>
 </html>

@@ -47,9 +47,10 @@ static void hm_disc(int cx, int cy, int r, uint16_t c) { cr_disc(cx * 16, cy * 1
 
 /* texte gras a la taille px (hauteur des capitales ~ 0,72 px) */
 static int32_t hm_sc(const aafont_t *f, int px) { return (int32_t)(((uint32_t)px << 12) / cr_face_px(f)); }
-static int hm_width_f(const aafont_t *f, const char *s, int px) { return (int)(cr_adv8(f, s, hm_sc(f, px)) >> 8); }
+static int hm_width_f(const aafont_t *f, const char *s, int px) { return (int)(cr_adv8(f, tr(s), hm_sc(f, px)) >> 8); }
 static int hm_text_f(const aafont_t *f, int x, int y, const char *s, int px, uint16_t c, int al) {
-  int w = hm_width_f(f, s, px);
+  int w;
+  s = tr(s), w = hm_width_f(f, s, px);
   if (al == HM_C) x -= w / 2;
   if (al == HM_R) x -= w;
   cr_text_sc(x << 8, y << 8, f, s, hm_sc(f, px), hm_sc(f, px), c, 0);
@@ -67,9 +68,10 @@ static int hm_chord_fit(int x, int y, const char *s, int px, int w, uint16_t c, 
 }
 
 /* petit texte 12 px (police S de Felucca), y = haut de la ligne, sur le fond bg */
-static int hm_small_width(const char *s) { return (int)text_w(&AF_S, s); }
+static int hm_small_width(const char *s) { return (int)text_w(&AF_S, tr(s)); }
 static int hm_small(int x, int y, const char *s, uint16_t c, uint16_t bg, int al) {
-  int w = hm_small_width(s);
+  int w;
+  s = tr(s), w = hm_small_width(s);
   if (al == HM_C) x -= w / 2;
   if (al == HM_R) x -= w;
   cv_text_on(x, y, &AF_S, s, c, bg);

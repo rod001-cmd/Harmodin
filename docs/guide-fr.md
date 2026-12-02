@@ -1,4 +1,4 @@
-# Guide de l'Harmodin (v0.37, bêta)
+# Guide de l'Harmodin (v0.38, bêta)
 
 *[English guide](guide-en.md)*
 
@@ -13,6 +13,9 @@
 9. [MIDI, Bluetooth, audio USB, Big Screen](#9-midi-bluetooth-audio-usb-big-screen)
 10. [Problèmes connus](#10-problèmes-connus)
 
+Depuis la v0.38, l'écran est **en anglais par défaut** : REGLAGES / SETTINGS → **Language / Langue** pour passer en
+français. Ce guide donne les noms français.
+
 ---
 
 ## 1. Avant de commencer
@@ -21,7 +24,7 @@ Il vous faut :
 
 - un **M-VAVE FM-1** et un câble USB **de données** (certains câbles ne font que charger) ;
 - un ordinateur avec **Chrome** ou **Edge** (Firefox et Safari ne savent pas parler au FM-1 en MIDI SysEx) ;
-- le fichier **`harmodin-0.37.fwsc`**, dans les [Releases](../../../releases) du dépôt.
+- le fichier **`harmodin-0.38.fwsc`**, dans les [Releases](../../../releases) du dépôt.
 
 Fermez les autres logiciels qui utilisent le FM-1 en MIDI (DAW, Big Screen, éditeurs) pendant l'installation :
 sous Windows, un seul logiciel à la fois peut ouvrir le FM-1.
@@ -34,7 +37,7 @@ sous Windows, un seul logiciel à la fois peut ouvrir le FM-1.
 1. Ouvrez la **page de l'Harmodin** (émulateur, installation, secours) :
    https://rod001-cmd.github.io/Harmodin/
 2. Branchez le FM-1 en USB, allumé.
-3. Onglet **Install** : choisissez le fichier `harmodin-0.37.fwsc` (ou la version de la page), puis suivez les
+3. Onglet **Install** : choisissez le fichier `harmodin-0.38.fwsc` (ou la version de la page), puis suivez les
    indications. Le navigateur demande l'autorisation d'accéder aux appareils MIDI : acceptez.
 4. Le FM-1 redémarre sur l'écran de démarrage de l'Harmodin.
 
@@ -170,7 +173,6 @@ ne regarde, rien n'est envoyé. Sous Windows, fermez Big Screen pour utiliser un
 
 ## 10. Problèmes connus
 
-- L'écran de démarrage et le pied de page affichent encore **v0.34** : c'est bien la v0.37.
 - **Bluetooth, du FM-1 vers l'OP-1 Field** : l'OP-1 pilote bien le FM-1, mais le FM-1 n'arrive pas à lui envoyer
   notes et horloge. La page MIDI indique si l'appareil connecté « reçoit et envoie » ou « reçoit seulement ».
   Vos retours avec d'autres appareils Bluetooth MIDI sont les bienvenus.

@@ -1,4 +1,4 @@
-# Harmodin guide (v0.37, beta)
+# Harmodin guide (v0.38, beta)
 
 *[Guide en français](guide-fr.md)*
 
@@ -13,8 +13,9 @@
 9. [MIDI, Bluetooth, USB audio, Big Screen](#9-midi-bluetooth-usb-audio-big-screen)
 10. [Known issues](#10-known-issues)
 
-The FM-1 shows its pages in French; their names are given here as they appear on screen (HARMONIE = harmony,
-REGLAGES = settings, SAUVEGARDE = save, etc.).
+Since v0.38 the FM-1 speaks English by default (SETTINGS → **Language / Langue** switches to French). This guide
+still gives some page names in French (HARMONIE = HARMONY, REGLAGES = SETTINGS, SAUVEGARDE = SAVE, etc.); it will be
+brought in line with the English screens.
 
 ---
 
@@ -24,7 +25,7 @@ You need:
 
 - an **M-VAVE FM-1** and a USB **data** cable (some cables only charge);
 - a computer with **Chrome** or **Edge** (Firefox and Safari can't talk MIDI SysEx to the FM-1);
-- the file **`harmodin-0.37.fwsc`**, from the repository's [Releases](../../../releases).
+- the file **`harmodin-0.38.fwsc`**, from the repository's [Releases](../../../releases).
 
 Close other apps that use the FM-1's MIDI port (DAW, Big Screen, editors) while installing: on Windows, only one
 app at a time can open the FM-1.
@@ -36,7 +37,7 @@ app at a time can open the FM-1.
 
 1. Open the **Harmodin page** (emulator, installer, rescue): https://rod001-cmd.github.io/Harmodin/
 2. Plug in the FM-1 over USB, switched on.
-3. **Install** tab: pick `harmodin-0.37.fwsc` (or the page's own build) and follow the steps. The browser asks for
+3. **Install** tab: pick `harmodin-0.38.fwsc` (or the page's own build) and follow the steps. The browser asks for
    access to MIDI devices: allow it.
 4. The FM-1 restarts on Harmodin's start screen.
 
@@ -171,7 +172,6 @@ watching, nothing is sent. On Windows, close Big Screen to use another MIDI app.
 
 ## 10. Known issues
 
-- The start screen and the footer still say **v0.34**: it is v0.37.
 - **Bluetooth, from the FM-1 to the OP-1 Field**: the OP-1 plays the FM-1 fine, but the FM-1 can't send it notes or
   clock. The MIDI page says whether the connected device "receives and sends" or "receives only". Reports with
   other Bluetooth MIDI devices are welcome.
