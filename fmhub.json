@@ -1,0 +1,12 @@
+{
+  "what": "Chord sequencer and synth. Write a chord grid, let ChordGPT suggest chords in 9 styles, play them with a euclidean sequencer, arpeggiator and chord-follow bass on 3 DX7 voices. 24 live PUNCH IN effects, 8 song memories, USB audio, Bluetooth MIDI, Big Screen. English or French.",
+  "author": "Rod001",
+  "kinds": [
+    "chords"
+  ],
+  "play": "https://rod001-cmd.github.io/Harmodin/",
+  "cheat": "https://github.com/rod001-cmd/Harmodin/blob/main/docs/guide-en.md",
+  "image": "docs/hub.png",
+  "color": "#A35CF0",
+  "sounds": "licensed: M-VAVE FM-1 factory DX7 bank (the stock V15 sounds), M-VAVE"
+}
