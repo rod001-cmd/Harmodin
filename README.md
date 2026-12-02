@@ -2,7 +2,7 @@
 
 **A chord sequencer and synth for the M-VAVE FM-1** · *[Version française : LISEZMOI.md](LISEZMOI.md)*
 
-> **Public beta (v0.38).** It works and has been played a lot, but expect rough edges. Back up your FM-1 sounds and
+> **Public beta (v0.38.1).** It works and has been played a lot, but expect rough edges. Back up your FM-1 sounds and
 > know how to go back to the official firmware (it takes less than a minute, see the guide) before you try it.
 
 Harmodin turns the FM-1 into a harmony machine: you write a chord progression on a grid, **ChordGPT** suggests the
@@ -29,7 +29,7 @@ three DX7 voices, with effects and live **PUNCH IN** effects on the keys.
 
 Everything is in the guide: **[English guide](docs/guide-en.md)** · [Guide en français](docs/guide-fr.md)
 
-Short version: download `harmodin-0.38.fwsc` from the [Releases](../../releases), open the Harmodin page in Chrome or
+Short version: download `harmodin-0.38.1.fwsc` from the [Releases](../../releases), open the Harmodin page in Chrome or
 Edge, plug in the FM-1 over USB, *Install*.
 
 ## Building it yourself

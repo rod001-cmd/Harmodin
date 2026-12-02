@@ -1,4 +1,4 @@
-# Harmodin guide (v0.38, beta)
+# Harmodin guide (v0.38.1, beta)
 
 *[Guide en français](guide-fr.md)*
 
@@ -25,7 +25,7 @@ You need:
 
 - an **M-VAVE FM-1** and a USB **data** cable (some cables only charge);
 - a computer with **Chrome** or **Edge** (Firefox and Safari can't talk MIDI SysEx to the FM-1);
-- the file **`harmodin-0.38.fwsc`**, from the repository's [Releases](../../../releases).
+- the file **`harmodin-0.38.1.fwsc`**, from the repository's [Releases](../../../releases).
 
 Close other apps that use the FM-1's MIDI port (DAW, Big Screen, editors) while installing: on Windows, only one
 app at a time can open the FM-1.
@@ -37,7 +37,7 @@ app at a time can open the FM-1.
 
 1. Open the **Harmodin page** (emulator, installer, rescue): https://rod001-cmd.github.io/Harmodin/
 2. Plug in the FM-1 over USB, switched on.
-3. **Install** tab: pick `harmodin-0.38.fwsc` (or the page's own build) and follow the steps. The browser asks for
+3. **Install** tab: pick `harmodin-0.38.1.fwsc` (or the page's own build) and follow the steps. The browser asks for
    access to MIDI devices: allow it.
 4. The FM-1 restarts on Harmodin's start screen.
 
