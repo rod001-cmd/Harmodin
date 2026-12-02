@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harmodin — sauvegardes</title>
+<style>
+  :root { --fond:#0b1020; --surf:#161d33; --filet:#26304d; --texte:#e9ecf5; --gris:#8a93ad; --ambre:#f5a623; --vert:#4cc77a; --rouge:#e5534b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--fond); color:var(--texte); font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 26px; margin: 0 0 4px; } h1 span { color: var(--ambre); }
+  p.sous { color: var(--gris); margin: 0 0 22px; }
+  section { background: var(--surf); border: 1px solid var(--filet); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+  h2 { font-size: 15px; margin: 0 0 10px; color: var(--ambre); text-transform: uppercase; letter-spacing: .04em; }
+  button { background: var(--filet); color: var(--texte); border: 1px solid #34406a; border-radius: 8px; padding: 8px 13px; font: inherit; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--ambre); }
+  button.prim { background: var(--ambre); color: #1b1300; border-color: var(--ambre); font-weight: 600; }
+  button:disabled { opacity: .45; cursor: default; }
+  .ligne { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select { background: var(--fond); color: var(--texte); border: 1px solid var(--filet); border-radius: 8px; padding: 7px; font: inherit; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--filet); }
+  th { color: var(--gris); font-weight: 500; font-size: 13px; }
+  td.act { text-align: right; white-space: nowrap; } td.act button { padding: 5px 9px; font-size: 13px; }
+  .vide { color: var(--gris); }
+  #etat { margin-top: 10px; min-height: 22px; color: var(--gris); }
+  #etat.ok { color: var(--vert); } #etat.err { color: var(--rouge); }
+  .note { color: var(--gris); font-size: 13px; margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1><span>Harmodin</span> — sauvegardes</h1>
+  <p class="sous">Enregistrer les 8 mémoires et les sons retouchés (U1-U16) du FM-1 dans un fichier, et les remettre.</p>
+
+  <section>
+    <h2>1. Connexion</h2>
+    <div class="ligne">
+      <button class="prim" id="connecter">Connecter le FM-1</button>
+      <select id="ports" hidden></select>
+    </div>
+    <div id="etat">Branche le FM-1 en USB, puis « Connecter ». Navigateur : Chrome ou Edge.</div>
+    <p class="note">Sous Windows, un seul programme à la fois peut ouvrir le FM-1 en MIDI : ferme Big Screen et ton logiciel de musique pendant les transferts.</p>
+  </section>
+
+  <section>
+    <h2>2. Tout le FM-1</h2>
+    <div class="ligne">
+      <button id="toutLire" disabled>Enregistrer tout dans un fichier</button>
+      <button id="toutRemettre" disabled>Remettre un fichier complet…</button>
+    </div>
+    <p class="note">Remettre un fichier complet remplace les 8 mémoires et les 16 sons retouchés. Arrête la lecture sur le FM-1 avant (l'écriture coupe le son un instant).</p>
+  </section>
+
+  <section>
+    <h2>3. Mémoire par mémoire</h2>
+    <table>
+      <thead><tr><th>Mémoire</th><th>Accords</th><th>Tempo</th><th>Taille</th><th></th></tr></thead>
+      <tbody id="memoires"><tr><td colspan="5" class="vide">Pas encore connecté.</td></tr></tbody>
+    </table>
+  </section>
+  <input type="file" id="fichier" accept=".json,.harmodin" hidden>
+</main>
+<script>
+"use strict";
+let midi = null, out = null, inp = null, info = null, attente = null;
+const $ = (id) => document.getElementById(id);
+const etat = (t, c = "") => { const e = $("etat"); e.textContent = t; e.className = c; };
+
+/* ---- le format de foma : F0 pack7(00 59 cmd len24 corps chk) F7, 8 bits en 7, bit de poids faible d'abord */
+function pack7(a) {
+  const o = []; let acc = 0, nb = 0;
+  for (const b of a) { acc |= b << nb; nb += 8; while (nb >= 7) { o.push(acc & 0x7f); acc >>= 7; nb -= 7; } }
+  if (nb) o.push(acc & 0x7f);
+  return o;
+}
+function unpack7(a) {
+  const o = []; let acc = 0, nb = 0;
+  for (const b of a) { acc |= (b & 0x7f) << nb; nb += 7; if (nb >= 8) { o.push(acc & 0xff); acc >>= 8; nb -= 8; } }
+  return o;
+}
+function envoyer(cmd, corps) {
+  const n = corps.length, m = [0, 0x59, cmd, n & 255, (n >> 8) & 255, 0, ...corps];
+  m.push(~corps.reduce((s, b) => s + b, 0) & 255);
+  out.send([0xf0, ...pack7(m), 0xf7]);
+}
+function recu(ev) {
+  const d = ev.data;
+  if (d[0] !== 0xf0 || d[1] !== 0x00 || d[d.length - 1] !== 0xf7) return; /* (Big Screen et le reste : pas pour nous) */
+  const m = unpack7(d.slice(1, -1));
+  if (m.length < 7 || m[0] !== 0 || m[1] !== 0x59) return;
+  const n = m[3] | (m[4] << 8) | (m[5] << 16), corps = m.slice(6, 6 + n);
+  if (attente && attente.cmd === m[2]) { const a = attente; attente = null; clearTimeout(a.t); a.ok(corps); }
+}
+function demander(cmd, corps, ms = 2500) {
+  return new Promise((ok, ko) => {
+    let essais = 0;
+    const go = () => {
+      attente = { cmd, ok, t: setTimeout(() => { if (++essais < 3) go(); else { attente = null; ko(new Error("le FM-1 ne répond pas")); } }, ms) };
+      envoyer(cmd, corps);
+    };
+    go();
+  });
+}
+
+/* ---- connexion */
+async function connecter() {
+  try {
+    midi = midi || await navigator.requestMIDIAccess({ sysex: true });
+  } catch (e) { etat("Le navigateur refuse l'accès MIDI (il faut Chrome ou Edge, et accepter la demande).", "err"); return; }
+  const outs = [...midi.outputs.values()], ins = [...midi.inputs.values()];
+  const bon = (p) => /felucca|fm-1|harmodin/i.test(p.name);
+  let o = outs.find(bon) || null;
+  const sel = $("ports");
+  sel.innerHTML = outs.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
+  sel.hidden = outs.length < 2;
+  if (!o && outs.length) o = outs[0];
+  if (!o) { etat("Aucun appareil MIDI trouvé : le FM-1 est-il branché et allumé ?", "err"); return; }
+  sel.value = o.id;
+  await choisir(o.id);
+}
+async function choisir(id) {
+  out = midi.outputs.get(id);
+  const nom = out.name.replace(/ *(out|output)$/i, "");
+  inp = [...midi.inputs.values()].find((p) => p.name.replace(/ *(in|input)$/i, "") === nom) || [...midi.inputs.values()].find((p) => /felucca|fm-1|harmodin/i.test(p.name));
+  if (!inp) { etat("Pas d'entrée MIDI pour cet appareil.", "err"); return; }
+  inp.onmidimessage = recu;
+  etat("Connexion…");
+  try { await lireInfo(); etat(`Connecté : Harmodin ${info.version}.`, "ok"); }
+  catch (e) { etat("Pas de réponse : ce FM-1 a-t-il l'Harmodin 0.37 ou plus récent ?", "err"); info = null; }
+  $("toutLire").disabled = $("toutRemettre").disabled = !info;
+}
+async function lireInfo() {
+  const r = await demander(0x40, []);
+  if (String.fromCharCode(...r.slice(0, 4)) !== "HMD1") throw new Error("pas un Harmodin");
+  info = { version: `${r[4]}.${r[5]}`, mem: [] };
+  for (let k = 0; k < 8; k++) {
+    const o = 6 + 6 * k, g = (i) => r[o + i] | (r[o + i + 1] << 8);
+    info.mem.push({ taille: g(0), cases: g(2), tempo: g(4) });
+  }
+  tableau();
+}
+function tableau() {
+  $("memoires").innerHTML = info.mem.map((m, k) => `<tr>
+      <td>Mémoire ${k + 1}</td>
+      <td>${m.taille ? m.cases : '<span class="vide">vide</span>'}</td>
+      <td>${m.taille ? m.tempo + " BPM" : ""}</td>
+      <td>${m.taille ? m.taille + " o" : ""}</td>
+      <td class="act"><button data-exp="${k}" ${m.taille ? "" : "disabled"}>Exporter</button>
+        <button data-imp="${k}">Importer…</button></td></tr>`).join("");
+}
+
+/* ---- lire / ecrire */
+async function lire(sorte, n) {
+  let data = [], total = 1;
+  while (data.length < total) {
+    const off = data.length, r = await demander(0x41, [sorte, n, off & 255, off >> 8]);
+    total = r[4] | (r[5] << 8);
+    if (!total) return null;
+    data = data.concat(r.slice(6));
+    if (r.length <= 6) break;
+  }
+  return Uint8Array.from(data.slice(0, total));
+}
+async function ecrire(sorte, n, data) {
+  const total = data ? data.length : 0;
+  let off = 0;
+  do {
+    const c = data ? Array.from(data.slice(off, off + 256)) : [];
+    const r = await demander(0x42, [sorte, n, off & 255, off >> 8, total & 255, total >> 8, ...c]);
+    if (r[4] === 1) throw new Error("plus de place dans le FM-1");
+    if (r[4] !== 0) throw new Error("le FM-1 a refusé les données");
+    off += c.length;
+  } while (off < total);
+}
+async function garder() {
+  const r = await demander(0x43, [], 4000);
+  if (r[0] === 2) throw new Error("arrête la lecture sur le FM-1, puis recommence");
+  if (r[0] !== 0) throw new Error("erreur d'écriture dans le FM-1");
+}
+
+const b64 = (u) => (u ? btoa(String.fromCharCode(...u)) : null);
+const deb64 = (s) => (s ? Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) : null);
+function telecharger(nom, obj) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: "application/json" }));
+  a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const jour = () => new Date().toISOString().slice(0, 10);
+function choisirFichier() {
+  return new Promise((ok) => {
+    const f = $("fichier"); f.value = "";
+    f.onchange = async () => { if (!f.files[0]) return ok(null); try { ok(JSON.parse(await f.files[0].text())); } catch (e) { ok({}); } };
+    f.click();
+  });
+}
+async function occupe(fn) {
+  document.querySelectorAll("button").forEach((b) => (b.dataset.d = b.disabled, (b.disabled = true)));
+  try { await fn(); } catch (e) { etat(e.message, "err"); }
+  document.querySelectorAll("button").forEach((b) => (b.disabled = b.dataset.d === "true"));
+}
+
+$("connecter").onclick = () => connecter();
+$("ports").onchange = (e) => choisir(e.target.value);
+$("toutLire").onclick = () => occupe(async () => {
+  const f = { format: "harmodin-sauvegarde", version: info.version, date: jour(), memoires: [], sons: [] };
+  for (let k = 0; k < 8; k++) { etat(`Lecture de la mémoire ${k + 1}…`); f.memoires.push(b64(await lire(0, k))); }
+  for (let k = 0; k < 16; k++) { etat(`Lecture du son U${k + 1}…`); f.sons.push(b64(await lire(1, k))); }
+  telecharger(`harmodin-${jour()}.json`, f);
+  etat("Fichier enregistré (dans Téléchargements).", "ok");
+});
+$("toutRemettre").onclick = () => occupe(async () => {
+  const f = await choisirFichier();
+  if (!f) return;
+  if (f.format !== "harmodin-sauvegarde") throw new Error("ce fichier n'est pas une sauvegarde complète de l'Harmodin");
+  if (!confirm("Remplacer les 8 mémoires et les 16 sons retouchés du FM-1 par ce fichier ?")) return;
+  for (let k = 0; k < 8; k++) { etat(`Écriture de la mémoire ${k + 1}…`); await ecrire(0, k, deb64(f.memoires[k])); }
+  for (let k = 0; k < 16; k++) { etat(`Écriture du son U${k + 1}…`); await ecrire(1, k, deb64(f.sons[k])); }
+  etat("Enregistrement dans le FM-1…"); await garder(); await lireInfo();
+  etat("Sauvegarde remise dans le FM-1.", "ok");
+});
+$("memoires").onclick = (e) => {
+  const x = e.target.dataset.exp, y = e.target.dataset.imp;
+  if (x !== undefined) occupe(async () => {
+    etat(`Lecture de la mémoire ${+x + 1}…`);
+    const d = await lire(0, +x);
+    telecharger(`harmodin-memoire${+x + 1}-${jour()}.json`, { format: "harmodin-memoire", version: info.version, data: b64(d) });
+    etat("Mémoire exportée.", "ok");
+  });
+  if (y !== undefined) occupe(async () => {
+    const f = await choisirFichier();
+    if (!f) return;
+    let d = null;
+    if (f.format === "harmodin-memoire") d = deb64(f.data);
+    else if (f.format === "harmodin-sauvegarde") {
+      const n = parseInt(prompt("Ce fichier contient toutes les mémoires : laquelle prendre (1-8) ?", "1"), 10);
+      if (!(n >= 1 && n <= 8)) return;
+      d = deb64(f.memoires[n - 1]);
+    } else throw new Error("ce fichier n'est pas une sauvegarde de l'Harmodin");
+    if (info.mem[+y].taille && !confirm(`La mémoire ${+y + 1} n'est pas vide : la remplacer ?`)) return;
+    etat(`Écriture dans la mémoire ${+y + 1}…`);
+    await ecrire(0, +y, d); await garder(); await lireInfo();
+    etat(`Mémoire ${+y + 1} importée.`, "ok");
+  });
+};
+if (!navigator.requestMIDIAccess) etat("Ce navigateur n'a pas le MIDI : ouvre cette page dans Chrome ou Edge.", "err");
+</script>
+</body>
+</html>
