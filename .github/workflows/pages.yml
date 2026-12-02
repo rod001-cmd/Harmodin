@@ -27,7 +27,8 @@ jobs:
           files: build/*.fwsc
   deploy:
     needs: build
-    if: github.event_name != 'pull_request'
+    # only main updates the page (GitHub refuses a tag: environment protection)
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
