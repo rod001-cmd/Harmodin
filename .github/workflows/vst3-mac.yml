@@ -5,6 +5,10 @@ name: Harmodin VST3 (Mac)
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Machine Mac (macos-latest = Apple Silicon ; macos-15-intel si la file d attente est pleine)'
+        default: macos-latest
   push:
     branches: [main]
     tags: ['v*']
@@ -15,7 +19,7 @@ permissions:
 
 jobs:
   mac:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
 
