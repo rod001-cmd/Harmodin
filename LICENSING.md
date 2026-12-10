@@ -58,6 +58,8 @@ What it takes from others:
 | `src/dx7engine.h`, `src/dx7fixed.h` | M-VAVE, fm1_open | MIT |
 | Sounds in `src/cp_dx7bank.c` (made by `tools_cp/gen_dx7bank.py` from `tools_cp/syx/`) | the FM-1 factory bank, M-VAVE | M-VAVE's |
 | ChordGPT matrices `src/cp_matrices.c` | statistics computed from the [Chordonomicon](https://huggingface.co/datasets/ailsntua/Chordonomicon) corpus (no song data is included); Kantarelis, Thomas, Lyberatos, Dervakos, Stamou, *CHORDONOMICON: A Dataset of 666,000 Songs and their Chord Progressions*, [arXiv:2410.22046](https://arxiv.org/abs/2410.22046) | corpus: MIT (Hugging Face dataset card) / Apache-2.0 ([GitHub repository](https://github.com/spyroskantarelis/chordonomicon)); confirmation requested from the authors |
+| `plugin/` (the VST3 plugin: wrapper, front panel) | Harmodin | GPL-3.0-only |
+| The Linux run-loop adapter in `plugin/source/hm_plugin.cpp` | VSTGUI (`vst3editor.cpp`), Steinberg Media Technologies | BSD-3-Clause |
 
 ## Third-party material
 
@@ -66,5 +68,6 @@ What it takes from others:
 | Terminus font (ter-u16n), rendered into `platform/gen/felucca_font.h`                     | SIL OFL 1.1 | `platform/gen/Terminus-LICENSE.txt`             |
 | `platform/sdk/uboot.boot`, `cfg_tool.bin`, `eq_cfg_hw.bin` from JieLi's AC79NN_SDK_V1.2.1 | Apache-2.0  | <https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK> |
 | JieLi's toolchain, downloaded into the Docker image                                       | JieLi's     | <https://pkgman.jieliapp.com/s/linux-toolchain> |
+| VST 3 SDK and VSTGUI, downloaded at build time (not in this repository) | MIT (VST 3 SDK 3.8) / BSD-3-Clause (VSTGUI) | <https://github.com/steinbergmedia/vst3sdk> |
 
 "M-VAVE" and "FM-1" belong to their owners; "Felucca" and "Hügelton Instruments" to Hügelton Instruments. This project is not made or endorsed by them.

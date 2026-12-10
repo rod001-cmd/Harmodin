@@ -2,6 +2,9 @@
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
 /* The few libc routines the compiler may call implicitly (struct copies,
  * zeroing). Freestanding: no other libc. */
+#if FOMA_HOST_LIBC /* Harmodin : le plugin (VST3) a la vraie bibliotheque C de l'ordinateur */
+#include <string.h>
+#else
 void *memset(void *d, int c, unsigned n)
 {
     unsigned char *p = d;
@@ -27,6 +30,7 @@ int memcmp(const void *a, const void *b, unsigned n)
             return *p - *q;
     return 0;
 }
+#endif
 
 static int str_eq(const char *a, const char *b)
 {

@@ -20,7 +20,11 @@ typedef struct { /* as gfx.c */
 #include "felucca_font.h"
 #include "common.c"
 
+#if FOMA_HOST_LIBC /* (le plugin VST3 compile ce fichier tel quel, sans WebAssembly) */
+#define EXPORT(name)
+#else
 #define EXPORT(name) __attribute__((export_name(#name)))
+#endif
 #define HALF_FRAMES 256u
 
 static uint32_t now_ms, now_us, fb_gen;

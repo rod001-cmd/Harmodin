@@ -33,6 +33,12 @@ Tout est dans le guide : **[Guide en français](docs/guide-fr.md)** · [English 
 En bref : téléchargez `harmodin-0.38.1.fwsc` dans les [Releases](../../releases), ouvrez la page de l'Harmodin dans
 Chrome ou Edge, branchez le FM-1 en USB, *Install*.
 
+## En plugin VST3 (Mac, en test)
+
+L'Harmodin existe aussi en instrument VST3 pour Ableton Live sur Mac : le même firmware, avec la façade du FM-1 à
+l'écran. Installation et utilisation : [plugin/LISEZMOI-VST3.md](plugin/LISEZMOI-VST3.md). Le plugin est construit
+par GitHub (onglet Actions, « Harmodin VST3 (Mac) »).
+
 ## Le compiler soi-même
 
 L'Harmodin est construit sur [foma](https://github.com/konsumer/foma) : Docker démarré, `./fm1 dev` (Windows :
