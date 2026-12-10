@@ -223,7 +223,7 @@ void print(const char *s);             /* to the emulator's console (nothing on 
 
 /* big buffers (delay lines, samples): RAM is 96 KiB, the pool ~200 KiB more ("mvave": one RAM, POOL is ordinary)
  *   static int16_t delay[48000] POOL; */
-#if defined(__wasm__) || FOMA_MVAVE
+#if defined(__wasm__) || FOMA_MVAVE || FOMA_HOST_LIBC /* (FOMA_HOST_LIBC : le plugin VST3) */
 #define POOL
 #else
 #define POOL __attribute__((section(".pool")))
